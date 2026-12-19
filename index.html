@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shinichi — Tactical Portfolio</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/shin-logo.svg">
+  <meta name="theme-color" content="#0a0a0a" id="meta-theme-color">
+  <meta name="description" content="พอร์ตโฟลิโอ เครื่องมือออนไลน์ และระบบอัปเดตข่าวสารแบบเรียลไทม์โดย Shinichi">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Shinichi">
+  <link rel="apple-touch-icon" href="shin.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Tactical Watermark -->
+  <img
+    src="shin.png"
+    alt="Shinichi Tactical Emblem"
+    class="bg-tactical-watermark"
+    onerror="this.onerror=null;this.src='assets/shin-logo.svg';"
+  >
+
+  <!-- Cyber HUD Background v3 -->
+  <div class="cyber-hud-bg" aria-hidden="true">
+    <div class="hud-vignette"></div>
+    <div class="hud-corner hud-corner-tl"></div>
+    <div class="hud-corner hud-corner-tr"></div>
+    <div class="hud-corner hud-corner-bl"></div>
+    <div class="hud-corner hud-corner-br"></div>
+
+    <div class="hud-radar">
+      <div class="radar-ring ring-1"></div>
+      <div class="radar-ring ring-2"></div>
+      <div class="radar-ring ring-3"></div>
+      <div class="radar-cross"></div>
+      <div class="radar-sweep"></div>
+      <i class="radar-dot dot-a"></i>
+      <i class="radar-dot dot-b"></i>
+      <i class="radar-dot dot-c"></i>
+    </div>
+
+    <div class="hud-node node-1"><span></span><b>NODE_01</b></div>
+    <div class="hud-node node-2"><span></span><b>NODE_07</b></div>
+    <div class="hud-node node-3"><span></span><b>NODE_12</b></div>
+    <div class="hud-node node-4"><span></span><b>NODE_24</b></div>
+
+    <svg class="hud-network" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M5 23 L27 34 L48 22 L72 38 L96 18"></path>
+      <path d="M8 77 L28 62 L51 72 L70 55 L94 76"></path>
+      <path d="M27 34 L28 62"></path>
+      <path d="M48 22 L51 72"></path>
+      <path d="M72 38 L70 55"></path>
+    </svg>
+
+    <div class="hud-readout readout-left">
+      <span>UPLINK_STATUS</span>
+      <strong id="hud-uplink">STABLE</strong>
+      <em id="hud-latency">UBON // 15.2287° N</em>
+    </div>
+    <div class="hud-readout readout-right">
+      <span>SECURITY_LAYER</span>
+      <strong id="hud-mode-label">PUBLIC</strong>
+      <em>ENCRYPTION // TLS</em>
+    </div>
+
+    <div class="hud-bottom-line">
+      <span>TACTICAL_INTERFACE // 07</span>
+      <span id="hud-sys-status">SYS.ONLINE</span>
+      <span>CHANNEL_SECURE</span>
+    </div>
+    <div class="hud-scanline"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Top Tactical Command Bar -->
+  <header class="top-nav" id="top-nav">
+    <div class="top-nav-inner">
+      <button type="button" class="nav-brand" onclick="switchView('view-home')" aria-label="กลับหน้าหลัก">
+        <span class="brand-pulse"></span>
+        <span class="brand-text">SHINICHI<span class="brand-slash"> // 07</span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <button type="button" class="nav-link active" data-view="view-home" onclick="switchView('view-home')">HOME</button>
+        <button type="button" class="nav-link" data-view="view-works" onclick="switchView('view-works')">WORKS</button>
+        <button type="button" class="nav-link" data-view="view-tools" onclick="switchView('view-tools')">TOOLS</button>
+        <button type="button" class="nav-link" data-view="view-news" onclick="switchView('view-news')">
+          <span class="nav-live-dot"></span>LIVE
+        </button>
+        <button type="button" class="nav-link nav-owner-only" data-view="view-personal" onclick="switchView('view-personal')">PERSONAL</button>
+      </nav>
+
+      <div class="nav-telemetry">
+        <button type="button" class="cmd-trigger" onclick="toggleCommandPalette(true)" title="เปิด Command Palette (Ctrl+K)" aria-label="ค้นหาด่วน">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cmd-hint">Ctrl+K</span>
+        </button>
+        <div class="telemetry-chip" title="ผู้เข้าชมทั้งหมด">
+          <span class="chip-label">VIS</span>
+          <span id="visitor-count" class="chip-val">—</span>
+        </div>
+        <div class="telemetry-chip clock-chip" title="เวลาปัจจุบัน">
+          <span class="chip-label">SYS</span>
+          <span id="sys-clock" class="chip-val">00:00:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main SPA Container -->
+  <main class="container">
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view-container">
+      <div class="hero-section">
+        <div class="hero-top-row">
+          <div class="avatar-wrapper">
+            <img
+              src="my-profile.jpg"
+              alt="Shinichi Profile"
+              class="hero-avatar"
+              onerror="this.onerror=null;this.src='assets/avatar-fallback.svg';"
+            >
+            <span class="avatar-status-dot" title="Online"></span>
+            <i class="frame-corner fc-tl"></i>
+            <i class="frame-corner fc-tr"></i>
+            <i class="frame-corner fc-bl"></i>
+            <i class="frame-corner fc-br"></i>
+          </div>
+
+          <div class="hero-identity">
+            <div class="status-pill-row">
+              <span class="status-pill"><span class="dot-online"></span>SYS_ACTIVE</span>
+              <span class="role-badge" id="role-tag">[ SUPPORTER ]</span>
+            </div>
+            <h1>SHINICHI</h1>
+            <p class="hero-subtitle">MG Ubonratchathani &bull; Support / Marketing / IT / Admin / Developer</p>
+            <div class="owner-controls">
+              <button type="button" id="logout-btn" class="btn-logout">[ DEACTIVATE OWNER MODE ]</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Telemetry Stats -->
+        <div class="hero-stats-grid">
+          <button type="button" class="stat-tile" onclick="switchView('view-works')">
+            <span class="stat-label">WORK_MODULES</span>
+            <strong class="stat-value">05</strong>
+            <span class="stat-sub">Job Descriptions</span>
+          </button>
+          <button type="button" class="stat-tile" onclick="switchView('view-tools')">
+            <span class="stat-label">PUBLIC_TOOLS</span>
+            <strong class="stat-value">08</strong>
+            <span class="stat-sub">Ready to use</span>
+          </button>
+          <button type="button" class="stat-tile" onclick="switchView('view-news')">
+            <span class="stat-label">LIVE_UPDATES</span>
+            <strong class="stat-value" id="home-news-count">00</strong>
+            <span class="stat-sub">Realtime Feed</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Intro Card -->
+      <article class="card welcome-card">
+        <div class="card-corner-accent"></div>
+        <h2 class="card-title">ขอขอบคุณ ผู้เข้าชมเว็บไซต์ทุกท่าน</h2>
+        <p class="card-desc">
+          เว็บไซต์นี้ จัดทำขึ้นเพื่อจัดเก็บผลงานของผู้สร้างเท่านั้น หากมีเครื่องมือไหนที่เป็นประโยชน์ สามารถนำไปใช้ได้เลย
+        </p>
+        <div class="card-actions">
+          <button type="button" class="btn-primary btn-accent" onclick="switchView('view-works')">
+            <span>VIEW WORK</span>
+            <span class="btn-arrow">&rarr;</span>
+          </button>
+          <button type="button" class="btn-primary" onclick="switchView('view-tools')">
+            <span>VIEW TOOLS</span>
+          </button>
+          <button type="button" class="btn-primary" onclick="switchView('view-news')">
+            <span class="nav-live-dot"></span>
+            <span>LIVE UPDATES</span>
+          </button>
+          <button type="button" class="btn-primary btn-personal-access" onclick="switchView('view-personal')">
+            <span>PERSONAL TOOLS</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Latest Update Preview Card -->
+      <article class="card latest-preview-card" id="home-latest-card">
+        <div class="latest-preview-head">
+          <span class="latest-preview-label"><span class="nav-live-dot"></span> LATEST_BROADCAST</span>
+          <button type="button" class="btn-text-link" onclick="switchView('view-news')">ดูทั้งหมด &rarr;</button>
+        </div>
+        <div id="home-latest-content" class="latest-preview-body">
+          <p class="muted-mono">กำลังเชื่อมต่อสัญญาณข่าวสารล่าสุด...</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== VIEW 2: WORKS ==================== -->
+    <section id="view-works" class="view-container hidden">
+      <header class="works-header">
+        <div>
+          <span class="section-eyebrow">EXPERIENCE // DOSSIER</span>
+          <h2>Job Description <span class="thai-sub">(มนุษย์เป็ด)</span></h2>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-back" onclick="switchView('view-tools')">[ TOOLS ]</button>
+          <button type="button" class="btn-back" onclick="switchView('view-home')">[ HOME ]</button>
+        </div>
+      </header>
+
+      <div class="tactical-grid works-grid">
+        <button type="button" class="btn-tactical work-card-btn" data-work="1" onclick="filterWork(1, this)">
+          <span class="num">MG UBONRATCHATHANI // 01</span>
+          <span class="label">MG MASTER</span>
+          <span class="card-meta">Sales Coaching &bull; Product Training</span>
+          <div class="mini-tags">
+            <span>Coaching</span><span>Product</span>
+          </div>
+        </button>
+
+        <button type="button" class="btn-tactical work-card-btn" data-work="2" onclick="filterWork(2, this)">
+          <span class="num">MG UBONRATCHATHANI // 02</span>
+          <span class="label">MARKETING</span>
+          <span class="card-meta">Strategy &bull; Offline &amp; Online Media</span>
+          <div class="mini-tags">
+            <span>Campaign</span><span>Media</span>
+          </div>
+        </button>
+
+        <button type="button" class="btn-tactical work-card-btn" data-work="3" onclick="filterWork(3, this)">
+          <span class="num">MG UBONRATCHATHANI // 03</span>
+          <span class="label">IT SUPPORT</span>
+          <span class="card-meta">Network &bull; Hardware Maintenance</span>
+          <div class="mini-tags">
+            <span>Network</span><span>Support</span>
+          </div>
+        </button>
+
+        <button type="button" class="btn-tactical work-card-btn" data-work="4" onclick="filterWork(4, this)">
+          <span class="num">MG UBONRATCHATHANI // 04</span>
+          <span class="label">ADMIN / Stock</span>
+          <span class="card-meta">Inventory &bull; Sales Coordination</span>
+          <div class="mini-tags">
+            <span>Inventory</span><span>Operations</span>
+          </div>
+        </button>
+
+        <button type="button" class="btn-tactical work-card-btn full-width-btn" data-work="5" onclick="filterWork(5, this)">
+          <span class="num">MG UBONRATCHATHANI // 05</span>
+          <span class="label">Developer</span>
+          <span class="card-meta">Web &amp; App Development &bull; UI/UX &bull; Database &amp; AI Workflow</span>
+          <div class="mini-tags">
+            <span>HTML / CSS / JS</span><span>UI/UX</span><span>Firebase</span><span>AI-Assisted</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="display-panel" id="work-console">
+        <div class="console-topbar">
+          <div class="console-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="console-title" id="console-module-name">CONSOLE_OUTPUT // STANDBY</span>
+          <div class="console-actions">
+            <button type="button" class="btn-console-mini" onclick="replayWorkTyping()" title="เล่นเอฟเฟกต์พิมพ์ใหม่">REPLAY</button>
+            <button type="button" class="btn-console-mini" onclick="copyWorkText()" title="คัดลอกข้อความ">COPY</button>
+          </div>
+        </div>
+        <div id="panel-text" class="panel-content">
+          &gt; ระบบพร้อมทำงาน. โปรดเลือกโมดูลเพื่อดูรายละเอียด...<span class="cursor-blink"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: TOOLS ==================== -->
+    <section id="view-tools" class="view-container hidden">
+      <header class="works-header">
+        <div>
+          <span class="section-eyebrow">PUBLIC // SUITE</span>
+          <h2>Utility Tools <span class="thai-sub">(เครื่องมือ)</span></h2>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-back" onclick="switchView('view-works')">[ WORKS ]</button>
+          <button type="button" class="btn-back" onclick="switchView('view-home')">[ HOME ]</button>
+        </div>
+      </header>
+
+      <!-- Filter & Search Bar -->
+      <div class="toolbar-panel">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="tools-search" placeholder="ค้นหาเครื่องมือ..." autocomplete="off">
+        </div>
+        <div class="filter-chips" id="tools-filter-chips">
+          <button type="button" class="chip-btn active" data-cat="all">ALL</button>
+          <button type="button" class="chip-btn" data-cat="auto">AUTO / MG</button>
+          <button type="button" class="chip-btn" data-cat="doc">เอกสาร</button>
+          <button type="button" class="chip-btn" data-cat="life">การเงิน / สุขภาพ</button>
+          <button type="button" class="chip-btn" data-cat="util">ยูทิลิตี้</button>
+        </div>
+      </div>
+
+      <div class="tactical-grid tools-grid" id="tools-grid">
+        <!-- Rendered dynamically from app.js -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: PERSONAL (OWNER ONLY) ==================== -->
+    <section id="view-personal" class="view-container hidden">
+      <header class="works-header">
+        <div>
+          <span class="section-eyebrow owner-eyebrow">RESTRICTED // OWNER ONLY</span>
+          <h2>Personal Access <span class="thai-sub">(ส่วนตัว)</span></h2>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-back" onclick="switchView('view-home')">[ HOME ]</button>
+        </div>
+      </header>
+
+      <div class="toolbar-panel">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="personal-search" placeholder="ค้นหาลิงก์ระบบหลังบ้าน..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="tactical-grid tools-grid" id="personal-grid">
+        <!-- Rendered dynamically from app.js -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: LIVE UPDATES ==================== -->
+    <section id="view-news" class="view-container hidden">
+      <header class="works-header">
+        <div>
+          <span class="section-eyebrow">REALTIME // CHANNEL</span>
+          <h2>Live Updates <span class="live-indicator"><span class="live-dot"></span>LIVE</span></h2>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-back" onclick="switchView('view-home')">[ HOME ]</button>
+        </div>
+      </header>
+
+      <!-- Owner Posting Terminal -->
+      <section class="news-form-panel" id="news-form-panel">
+        <div class="news-form-title">
+          <span id="news-form-mode-label">OWNER POSTING TERMINAL</span>
+          <button type="button" class="btn-console-mini" id="btn-cancel-edit" style="display: none;">CANCEL EDIT</button>
+        </div>
+        <form id="news-form">
+          <input type="hidden" id="editing-news-id" value="">
+          <div class="news-form-row">
+            <div class="form-group">
+              <label for="news-category">CATEGORY</label>
+              <select id="news-category" class="category-select" required>
+                <option value="UPDATE">UPDATE - อัพเดทระบบ</option>
+                <option value="NEWS">NEWS - ข่าวสารทั่วไป</option>
+                <option value="ANNOUNCEMENT">ANNOUNCEMENT - ประกาศสำคัญ</option>
+                <option value="ALERT">ALERT - แจ้งเตือนด่วน</option>
+                <option value="SYSTEM">SYSTEM - ระบบ</option>
+              </select>
+            </div>
+            <div class="form-group form-group-wide">
+              <label for="news-title">TITLE (หัวข้อ)</label>
+              <input type="text" id="news-title" class="form-control" placeholder="หัวข้อข่าว..." required maxlength="120">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="news-content">CONTENT (เนื้อหา — รองรับลิงก์อัตโนมัติ)</label>
+            <textarea id="news-content" class="news-textarea" placeholder="พิมพ์เนื้อหาข่าวที่นี่..." required maxlength="2000"></textarea>
+            <div class="char-counter"><span id="news-char-count">0</span> / 2000</div>
+          </div>
+          <button type="submit" class="btn-post-news" id="btn-post-news">
+            <span>PUBLISH NOW</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- News Stats Bar -->
+      <div class="news-stats-bar">
+        <span>TOTAL POSTS: <strong id="news-total-count">0</strong></span>
+        <span>LAST UPDATE: <strong id="news-last-update">—</strong></span>
+        <span>STATUS: <strong id="news-conn-status" class="status-connecting">● CONNECTING</strong></span>
+      </div>
+
+      <!-- News Filter & Search -->
+      <div class="toolbar-panel">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="news-search" placeholder="ค้นหาข่าวสาร..." autocomplete="off">
+        </div>
+        <div class="filter-chips" id="news-filter-chips">
+          <button type="button" class="chip-btn active" data-cat="ALL">ALL</button>
+          <button type="button" class="chip-btn" data-cat="UPDATE">UPDATE</button>
+          <button type="button" class="chip-btn" data-cat="NEWS">NEWS</button>
+          <button type="button" class="chip-btn" data-cat="ANNOUNCEMENT">ANNOUNCEMENT</button>
+          <button type="button" class="chip-btn" data-cat="ALERT">ALERT</button>
+          <button type="button" class="chip-btn" data-cat="SYSTEM">SYSTEM</button>
+        </div>
+      </div>
+
+      <!-- Dedicated status / feed containers (never detached on re-render) -->
+      <div class="news-loading" id="news-loading">
+        <span class="loader-ring"></span>
+        <p>กำลังเชื่อมต่อสัญญาณข่าวสาร...</p>
+      </div>
+      <div class="news-empty" id="news-empty" style="display: none;">
+        <span class="empty-glyph">[ ]</span>
+        <p id="news-empty-text">ยังไม่มีข่าวสารในขณะนี้</p>
+      </div>
+      <section class="news-feed" id="news-feed" aria-live="polite"></section>
+    </section>
+  </main>
+
+  <!-- Draggable AssistiveTouch + Quick Menu -->
+  <div id="assistive-wrapper" class="assistive-wrapper">
+    <div id="assistive-menu" class="assistive-menu" aria-hidden="true">
+      <div class="assistive-menu-header">QUICK_ACCESS</div>
+      <button type="button" class="assistive-menu-item" data-action="home">HOME</button>
+      <button type="button" class="assistive-menu-item" data-action="works">WORKS</button>
+      <button type="button" class="assistive-menu-item" data-action="tools">TOOLS</button>
+      <button type="button" class="assistive-menu-item" data-action="news">LIVE UPDATES</button>
+      <button type="button" class="assistive-menu-item" data-action="cmd">SEARCH (Ctrl+K)</button>
+      <button type="button" class="assistive-menu-item" data-action="top">SCROLL TOP</button>
+      <button type="button" class="assistive-menu-item accent" id="assistive-auth-action" data-action="auth">OWNER LOGIN</button>
+    </div>
+    <button
+      type="button"
+      id="assistive-btn"
+      class="assistive-touch-btn"
+      aria-label="เมนูลัด AssistiveTouch (ลากย้ายได้)"
+      aria-expanded="false"
+      title="คลิกเพื่อเปิดเมนูลัด / ลากเพื่อย้ายตำแหน่ง"
+    ></button>
+  </div>
+
+  <!-- Owner Login Modal -->
+  <div id="login-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="tactical-modal">
+      <div class="modal-header">
+        <h3 id="modal-title">// OWNER AUTHENTICATION</h3>
+        <button type="button" class="btn-close-modal" onclick="toggleModal(false)" aria-label="ปิด">[ X ]</button>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" class="form-control" required autocomplete="email" placeholder="owner@domain.com">
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <div class="password-field">
+            <input type="password" id="login-pass" class="form-control code-font" required autocomplete="current-password" placeholder="••••••••">
+            <button type="button" class="btn-toggle-pass" id="btn-toggle-pass" aria-label="แสดงหรือซ่อนรหัสผ่าน">SHOW</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit-login" id="btn-submit-login">EXECUTE ACCESS</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-hidden="true">
+    <div class="tactical-modal modal-compact">
+      <div class="modal-header">
+        <h3 id="confirm-title">// CONFIRM ACTION</h3>
+        <button type="button" class="btn-close-modal" id="confirm-cancel-x" aria-label="ปิด">[ X ]</button>
+      </div>
+      <p class="confirm-message" id="confirm-message">ยืนยันการลบรายการนี้ใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-back" id="confirm-cancel-btn">CANCEL</button>
+        <button type="button" class="btn-danger" id="confirm-ok-btn">DELETE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="cmd-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Command Palette" aria-hidden="true">
+    <div class="tactical-modal cmd-palette">
+      <div class="cmd-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="cmd-input" placeholder="พิมพ์คำสั่ง หน้า หรือชื่อเครื่องมือ..." autocomplete="off">
+        <span class="cmd-esc">ESC</span>
+      </div>
+      <div id="cmd-results" class="cmd-results" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+
+  <!-- Main App + Firebase Module -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
